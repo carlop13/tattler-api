@@ -1,32 +1,31 @@
-# Tattler: Restaurant Directory API V1.0.0
+# Tattler: Restaurant Directory API V1.1.0
 
-![Node.js](https://img.shields.io/badge/Node.js-18.x+-green.svg)
-![MongoDB](https://img.shields.io/badge/MongoDB-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Node.js](https://img.shields.io/badge/Node.js-18.x+-green.svg) ![Express.js](https://img.shields.io/badge/Express.js-blue.svg) ![MongoDB](https://img.shields.io/badge/MongoDB-green.svg)
 
 ## 📖 Project Description
 
 Tattler is an application designed to offer users a personalized and up-to-date experience when searching for restaurants. The goal is to transform a static directory into a dynamic platform where users can interact, add comments, rate establishments, and register new places.
 
-This repository contains the backend API, which uses a non-relational database (**MongoDB**) to flexibly manage information and a REST API developed with **Express.js** to handle user interactions.
+This repository contains the backend REST API, built with **Node.js**, **Express.js**, and **MongoDB**, to handle all user interactions and data management.
 
-**Current Version: 1.0.0** (Initial project setup, database configuration, and data import script).
+**Current Version: 1.1.0** (Core API endpoints for searching, filtering, and reviewing restaurants implemented).
 
 ---
 
-## ✨ Key Features (Planned)
-- 🍽️ Browse and search for restaurants.
-- ✍️ Add comments and reviews for establishments.
-- ⭐ Rate restaurants.
-- 🆕 Register new restaurants.
+## ✨ Key Features
+
+- ✅ **Browse and Search:** Get a list of all restaurants or filter them by criteria.
+- ✅ **Add Reviews:** Add comments and ratings to specific restaurants.
+- ⚪ **Register New Restaurants:** (Planned for a future sprint).
 
 ---
 
 ## 🛠️ Technologies Used
+
 - **Backend:** Node.js, Express.js
-- **Database:** MongoDB
+- **Database:** MongoDB with Mongoose ODM
 - **Package Manager:** npm
-- **Data Handling:** Custom Node.js script for CSV to MongoDB import.
+- **API Testing:** Postman / Insomnia
 
 ---
 
@@ -36,60 +35,118 @@ To get this project running in a local development environment, follow these ste
 
 ### Prerequisites
 *   [Node.js](https://nodejs.org/) (version 18.x or higher)
-*   [npm](https://www.npmjs.com/) (usually installed with Node.js)
-*   [MongoDB](https://www.mongodb.com/try/download/community) (you can install it locally or use a cloud instance on MongoDB Atlas)
+*   [npm](https://www.npmjs.com/) (installed with Node.js)
+*   [MongoDB](https://www.mongodb.com/try/download/community) (local instance or cloud)
+*   [Postman](https://www.postman.com/downloads/) or a similar API client.
 
 ### Installation and Setup
 
 1.  **Clone the repository:**
-    Open your terminal and run the following command.
     ```bash
     git clone https://github.com/carlop13/tattler-api.git
     cd tattler-api
     ```
 
 2.  **Install project dependencies:**
-    This will install the necessary packages defined in `package.json`.
     ```bash
     npm install
     ```
-    *(Note: Although Express.js is not fully implemented yet, this step is included as good practice and will be necessary for future sprints).*
 
-3.  **Configure the Database:**
-    Make sure your MongoDB service is running. The import script will connect to the default local instance (`mongodb://localhost:2.017`).
-
-4.  **Import initial data:**
-    The repository includes a script to populate the database from a CSV file. To run it, use the following command:
+3.  **Set up the Database:**
+    *   Make sure your MongoDB service is running. The application will connect to `mongodb://localhost:27017/tattler_db`.
+    *   If your database is empty, run the import script to populate it with initial data:
     ```bash
     node scripts/import_csv.js
     ```
-    This will read the `data/restaurants.csv` file and load its contents into the `restaurants` collection within the `tattler_db` database. You should see a confirmation message in your terminal.
+
+4.  **Start the Server:**
+    ```bash
+    npm start
+    ```
+    Your API is now running at `http://localhost:3000`.
 
 ---
 
-## 🏃 Usage
+## 🛰️ API Endpoints
 
-Once the API development begins (Sprint 2), you can start the server with:
+The following endpoints are available.
 
-```bash
-npm start
-```
+### 1. Get Restaurants
+
+Fetches a list of restaurants. Can be filtered using query parameters.
+
+- **URL:** `/api/restaurants`
+- **Method:** `GET`
+- **Query Parameters (Optional):**
+  - `cuisine`: Filters restaurants by cuisine type (e.g., `?cuisine=Italian`).
+  - `borough`: Filters restaurants by borough (e.g., `?borough=Manhattan`).
+- **Success Response:**
+  - **Code:** `200 OK`
+  - **Content:**
+    ```json
+    {
+      "success": true,
+      "count": 5,
+      "data": [
+        {
+          "_id": "654a8b...",
+          "name": "Vella",
+          "borough": "Manhattan",
+          "cuisine": "Italian",
+          "reviews": []
+        },
+        // ... more restaurants
+      ]
+    }
+    ```
+
+### 2. Add a Review to a Restaurant
+
+Adds a new comment and rating to a specific restaurant.
+
+- **URL:** `/api/restaurants/:id/reviews`
+- **Method:** `POST`
+- **URL Parameters:**
+  - `id` (required): The unique ID of the restaurant you want to review.
+- **Request Body (JSON):**
+    ```json
+    {
+        "user": "Carlos L.",
+        "rating": 5,
+        "comment": "¡Excelente servicio y comida deliciosa!"
+    }
+    ```
+- **Success Response:**
+  - **Code:** `201 Created`
+  - **Content:** The full restaurant document, updated with the new review.
+
+---
+
+## 🧪 API Testing
+
+All endpoints have been tested using Postman to ensure their correct functionality. Screenshots of these tests, including successful responses and request configurations, can be found in the `/screenshots/postman_tests/` directory of this repository.
+
 ---
 
 ## 📂 Repository Structure
-The project is organized as follows to maintain a clean and scalable codebase:
+
+The project is organized with a clear separation of concerns to maintain a clean and scalable codebase:
 
 ```bash
 /
-├── data/                  # Contains all raw data files.
-│   ├── restaurants.csv    # CSV file with initial data for import.
-│   └── tattler_db_backup/ # Backup of the MongoDB collection in JSON format.
-│       └── restaurants.json
-├── scripts/               # Houses automation and utility scripts.
-│   └── import_csv.js      # Node.js script to import data into MongoDB.
-├── screenshots/           # Contains images for documentation.
-│   ├── db_structure.png
-│   └── collection_example.png
-├── .gitignore             # Specifies files and folders to be ignored by Git.
-└── README.md              # This documentation file.
+├── config/ # Database connection configuration.
+│ └── db.js
+├── controllers/ # Contains the business logic for each route.
+│ └── restaurantController.js
+├── data/ # Raw data files for import and backup.
+├── models/ # Mongoose schemas that define the data structure.
+│ └── Restaurant.js
+├── routes/ # Express route definitions for the API.
+│ └── restaurants.js
+├── scripts/ # Utility scripts (e.g., data import).
+├── screenshots/ # Documentation images, including Postman tests.
+├── .gitignore
+├── index.js # Main server entry point.
+├── package.json
+└── README.md
 ```
