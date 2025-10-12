@@ -1,12 +1,28 @@
 // routes/restaurants.js
 const express = require('express');
-const { getRestaurants, addReview } = require('../controllers/restaurantController');
+const {
+  getRestaurants,
+  addReview,
+  createRestaurant,
+  updateRestaurant,
+  deleteRestaurant,
+} = require('../controllers/restaurantController');
 const router = express.Router();
 
-// Route to get restaurants (with filters)
-router.route('/').get(getRestaurants);
+// Route for getting restaurants (with filters) and creating new ones
+router
+  .route('/')
+  .get(getRestaurants)
+  .post(createRestaurant);
 
-// Path to add a review to a specific restaurant by its ID
-router.route('/:id/reviews').post(addReview);
+// Route for updating and deleting a specific restaurant
+router
+  .route('/:id')
+  .put(updateRestaurant)
+  .delete(deleteRestaurant);
+
+// Route for adding a review to a specific restaurant
+// Note: Renamed to 'grades' to match the model
+router.route('/:id/grades').post(addReview);
 
 module.exports = router;
